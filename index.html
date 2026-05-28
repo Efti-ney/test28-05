@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вхід - НДХШ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="login-body">
+
+    <div class="auth-container" style="max-width: 350px;">
+        <div class="auth-header">
+            <h2>НДХШ</h2>
+            <p>Закрита система навчання</p>
+        </div>
+
+        <form id="login-form" class="auth-form active-form">
+            <div class="input-group">
+                <label>Електронна пошта</label>
+                <input type="email" id="log-email" placeholder="Введіть ваш email" required>
+            </div>
+            <div class="input-group">
+                <label>Пароль</label>
+                <input type="password" id="log-password" placeholder="Введіть пароль" required>
+            </div>
+            <button type="button" class="submit-btn" onclick="loginUser()">Увійти в кабінет</button>
+        </form>
+    </div>
+
+    <script>
+        // --- АВТОМАТИЧНЕ СТВОРЕННЯ АДМІНА ДЛЯ GITHUB PAGES ---
+        window.onload = function() {
+            // Дістаємо існуючу базу або створюємо порожній масив
+            let allUsers = JSON.parse(localStorage.getItem('danceUsers')) || [];
+            
+            // Перевіряємо, чи є в базі КОНКРЕТНО наш адмін
+            let adminExists = allUsers.find(u => u.email === "admin@ndhs.com");
+            
+            // Якщо адміна немає - залізно додаємо його до бази
+            if (!adminExists) {
+                allUsers.push({
+                    name: "Головний Адміністратор",
+                    email: "admin@ndhs.com",
+                    password: "admin123", // Пароль для входу
+                    role: "admin",
+                    group: "Адміністрація",
+                    courses: [
+                        "course-folk.html", "course-classic.html", "course-modern.html",
+                        "course-ballroom.html", "course-music-theory.html", "course-history.html",
+                        "course-violin.html", "course-bayan.html", "course-piano.html"
+                    ]
+                });
+                
+                // Зберігаємо оновлену базу
+                localStorage.setItem('danceUsers', JSON.stringify(allUsers));
+                console.log("Профіль адміністратора успішно додано до системи!");
+            }
+        };
+
+        // --- ЛОГІКА ВХОДУ В СИСТЕМУ ---
+        function loginUser() {
+            const email = document.getElementById('log-email').value;
+            const password = document.getElementById('log-password').value;
+            let users = JSON.parse(localStorage.getItem('danceUsers')) || [];
+
+            const user = users.find(u => u.email === email && u.password === password);
+
+            if(user) {
+                // Додаємо користувача в список "Онлайн"
+                let online = JSON.parse(localStorage.getItem('onlineUsers')) || [];
+                if(!online.find(u => u.email === user.email)) {
+                    online.push({ name: user.name, role: user.role, email: user.email });
+                    localStorage.setItem('onlineUsers', JSON.stringify(online));
+                }
+
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                window.location.href = 'cabinet.html';
+            } else {
+                alert("Невірний email або пароль!");
+            }
+        }
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-analytics.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyAOca3TMQJo8dmbHn05myCn5x9Fi7AS7XA",
+            authDomain: "ndhsh-2ab1c.firebaseapp.com",
+            projectId: "ndhsh-2ab1c",
+            storageBucket: "ndhsh-2ab1c.firebasestorage.app",
+            messagingSenderId: "840478400886",
+            appId: "1:840478400886:web:8f68ccc9b5e74d869e5a57",
+            measurementId: "G-976WR4EMYD"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+    </script>
+</body>
+</html>
